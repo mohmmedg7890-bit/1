@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "abu-ali-browser"
+version = "1.0.0"
+description = "Abu Ali Browser — local Chromium browser agent (diagnostics-first)"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+chromium = ["playwright"]
+vision = ["Pillow"]
+
+[tool.setuptools.packages.find]
+# مدمج في المشروع الرئيسي تحت desktop/abu_ali_browser (حزمة فرعية من جذر المستودع)
+include = ["desktop.abu_ali_browser*"]

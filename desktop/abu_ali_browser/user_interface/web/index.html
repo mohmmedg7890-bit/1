@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Abu Ali Browser — وحدة التحكم المحلية</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main class="shell">
+    <h1>أبو علي براوزر — التشخيص المحلي</h1>
+    <p class="muted">وضع التشخيص فقط: قراءة الصفحات وحفظ الأدلة. أي إجراء مؤثر يتطلب معاينة واعتماداً بشرياً.</p>
+    <label>رمز الجسر المحلي
+      <input id="token" type="password" dir="ltr" autocomplete="off">
+    </label>
+    <label>رابط الصفحة (للتحقق من السياسة)
+      <input id="url" dir="ltr" placeholder="https://zatca.gov.sa/...">
+    </label>
+    <label>HTML الصفحة (للتشخيص دون اتصال)
+      <textarea id="html" rows="8" dir="ltr" placeholder="<html>..."></textarea>
+    </label>
+    <button id="diagnose" type="button">تشخيص الصفحة</button>
+    <pre id="result" aria-live="polite"></pre>
+    <section>
+      <h2>التبويبات</h2>
+      <ol id="tabs"></ol>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -11,7 +11,7 @@ export default function Page() {
 
       <section className="glass-card">
         <p>الوضع الحالي: <StatusBadge status="info" label="تشخيص فقط" /></p>
-        <p className="muted">التنفيذ الرسمي يعمل على جهاز المشغّل (desktop/browser_agent). هذه الصفحة تعرض الحالة والتعليمات فقط؛ أزرار التنفيذ معطّلة هنا.</p>
+        <p className="muted">التنفيذ الرسمي يعمل على جهاز المشغّل: وكيل Firefox التشخيصي (desktop/browser_agent) ومتصفح Chromium الجديد (desktop/abu_ali_browser). هذه الصفحة تعرض الحالة والتعليمات فقط؛ أزرار التنفيذ معطّلة هنا.</p>
         <button type="button" className="btn" disabled>تنفيذ (معطّل في الواجهة السحابية)</button>
       </section>
     </div>

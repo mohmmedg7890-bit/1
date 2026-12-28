@@ -100,7 +100,12 @@ with TaxStore.postgres_dsn() as store:        # ABU_ALI_POSTGRES_DSN
 │   ├── workflow.py             # آلة حالات الاعتماد البشري → التقديم اليدوي
 │   ├── store.py                # SQLite/PostgreSQL: مستندات، لقطات إقرار، مطابقة، سجل تدقيق
 │   └── cli.py                  # validate-vat / fetch-erp / calculate
-└── tests/                      # validation, engine, workflow, store/ingest/report, adapters, postgres
+├── tests/                      # validation, engine, workflow, store/ingest/report, adapters, postgres
+├── backend/app/                # Modular Monolith (انظر docs/ARCHITECTURE.md وdocs/ADR/)
+├── frontend/                   # Next.js — Peach Glass، RTL/LTR
+└── desktop/
+    ├── browser_agent/          # وكيل متصفح Firefox التشخيصي المحلي
+    └── abu_ali_browser/        # أبو علي براوزر (Chromium): 19 طبقة — تشخيص افتراضياً وتنفيذ مصرح به
 ```
 
 ## قرارات وحدود مهمة (اقرأها قبل التشغيل الإنتاجي)
