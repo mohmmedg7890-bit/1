@@ -3,6 +3,7 @@ import Link from "next/link";
 const LINKS: Array<[string, string]> = [
   ["/dashboard", "لوحة التحكم"],
   ["/assistant", "المساعد الذكي"],
+  ["/inquiry", "الاستعلام"],
   ["/tasks", "المهام والاعتمادات"],
   ["/accounting", "المحاسبة"],
   ["/billing", "الفوترة"],
