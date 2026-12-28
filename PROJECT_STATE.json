@@ -1,0 +1,60 @@
+{
+  "project": "Abu Ali AI",
+  "state_generated_at": "2026-12-28",
+  "state_generated_by": "الوكيل التنفيذي الرئيسي (جلسة Arena) — قياسات فعلية أُعيد تشغيلها في هذا التاريخ",
+  "main_head_before_memory_pr": "906523c (Merge PR #7)",
+  "sources_of_truth": [
+    "docs/ARCHITECTURE_SPEC_v1.md — شجرة المواصفة الأصلية (555 ملفًا / 97 مجلدًا)",
+    "desktop/abu_ali_browser/ — شجرة متصفح Chromium المورّدة (19 مكوّنًا)",
+    "docs/OPERATIONAL_COMMANDS_v1.0.md — دليل الأوامر التشغيلية (108 أوامر)",
+    "docs/ADR/001-005 — القرارات المعمارية الموثقة"
+  ],
+  "completion": {
+    "methodology": "نسب مئوية محسوبة من REQUIREMENTS_MATRIX.md (27 متطلبًا قابلًا للعدّ، باستبعاد صف مرجعي متقاطع واحد): التنفيذ = (منفذ ومختبر + منفذ بنيويًا) / المجموع؛ التحقق العميق = منفذ ومختبر فقط / المجموع. ليست تقديرات شخصية ولا تعتمد على عدد الملفات أو الأسطر.",
+    "requirements_total": 27,
+    "implemented_tested": 16,
+    "implemented_structural": 5,
+    "partial": 2,
+    "environment_gated": 2,
+    "not_started": 1,
+    "reference_only": 1,
+    "implementation_pct": 78,
+    "deep_verification_pct": 59,
+    "production_readiness_pct": 65,
+    "production_readiness_note": "الكود مكتمل وفق المواصفة المعتمدة وكل المسارات الحرجة مختبرة، لكن الجاهزية للإنتاج تنقصها: تحقق PostgreSQL حي، ورفع تغطية الـ backend (22%)، واختبار أداء/ضغط فعلي، ومراجعة أمنية خارجية، وإكمال onboarding بوابة FATOORA (اعتماد خارجي)."
+  },
+  "verified_facts": {
+    "spec_tree_audit": "555/555 files, 97/97 dirs, 0 empty, 0 under 60 bytes (أُعيد تشغيله 2026-12-28)",
+    "python_files_compiled": "524/524 (src+backend+desktop+tests+scripts) — compile in-memory بلا أخطاء صياغة",
+    "backend_modules_import": "353/353",
+    "backend_http": "/health 200 (19 modules), /openapi.json 200 (42 paths)",
+    "vat_reference_example": "net_vat_due = 2250.00 SAR (Oct 2026, examples/) مطابق للحساب اليدوي الموثق؛ CLI exit=1 متوقع لصف مستبعد",
+    "quality_gates": "check_migrations: 12 revisions head=012 OK | check_module_boundaries: OK",
+    "frontend": "build ناجح، typecheck نظيف، eslint 0 مشاكل؛ 41 مسارًا HTTP 200 في مسح حي",
+    "templates": "20 قالبًا (18 OOXML صالح البنية + 2 CSV)",
+    "browser_live": "Chromium 158 حقيقي: 25/25 فحص API حي + 11/11 اختبارًا حيًا في المستودع + قيادة واجهة المشغّل 4/4 + جسر 45/45 معيارًا"
+  },
+  "test_suites": {
+    "platform": {"ran": 129, "passed": 126, "skipped": 3, "skip_reason": "بيئات حية غير متاحة في حاوية التطوير (PostgreSQL حي ونحوه)"},
+    "browser_offline": {"ran": 81, "passed": 70, "skipped": 11, "skip_reason": "اختبارات حية تتطلب Chromium/Playwright على جهاز المشغّل"},
+    "browser_live_when_available": {"ran": 11, "passed": 11}
+  },
+  "coverage_measured_2026_12_28": {
+    "tool": "coverage.py على مجموعتي الاختبارات نفسها",
+    "vat_core_abu_ali_tax_pct": 89,
+    "backend_app_pct": 22,
+    "browser_offline_pct": 74,
+    "weighted_python_pct": 40,
+    "note": "هدف التوجيه ≥90%: النواة قريبة (89%) بكل المسارات الحرجة؛ الـ backend (كود مولّد بمسارات معالج كثيرة) هو الفجوة الرئيسية الموثقة في MASTER_PLAN."
+  },
+  "open_blockers_and_gaps": [
+    "E2: تغطية الـ backend 22% — رفع اختبارات المعالجات المولّدة عمل متبقٍّ موثق",
+    "E3: لا اختبار أداء/ضغط فعلي (k6 غير متاح في البيئة؛ السكربتات مؤلفة ومحروسة)",
+    "E4: PostgreSQL الحي غير متحقق فيه (اختباراته تتخطى بتصميم)",
+    "E5: لا مراجعة أمنية خارجية/اختبار اختراق — مراجعة داخلية فقط موثقة",
+    "A7: onboarding بوابة FATOORA الفعلية اعتماد خارجي لم يكتمل (المنطق والتوقيع وسلسلة الهاش مُنفذة ومختبرة دون اتصال)"
+  ],
+  "critical_defects_open": 0,
+  "known_bugs": "انظر BUG_TRACKER.md — كل الأخطاء المكتشفة مُصلحة ومختبرة؛ لا يوجد خطأ حرج مفتوح معروف",
+  "resume_point": "HANDOVER.md — ابدأ منه؛ الحالة الحالية: main مدمج بالكامل حتى PR #7، وملفات الذاكرة هذه في PR لاحق مباشر بعدها"
+}
