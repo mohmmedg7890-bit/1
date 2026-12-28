@@ -1,0 +1,4 @@
+invoice_number,direction,doc_type,date,counterparty_name,counterparty_vat_number,net_amount,vat_amount,total_amount,tax_code,fatoora_uuid
+INV-P-001,purchases,invoice,2026-10-03,مورد رئيسي,330077703300003,80000,12000,92000,STD15,uuid-pur-001
+INV-P-002,purchases,invoice,2026-10-08,مورد بدون رقم ضريبي,,20000,3000,23000,STD15,uuid-pur-002
+INV-P-003,purchases,invoice,2026-10-18,جهة معفاة,340022204400003,5000,0,5000,EXEMPT,uuid-pur-003

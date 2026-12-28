@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Secrets & local config — NEVER commit (ERP/bank credentials live here)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local data (taxpayer data must not be pushed to a public repo)
+*.db
+*.sqlite3
+data/
+out/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Frontend (Next.js)
+node_modules/
+.next/
+out/
+.turbo/
+frontend/.next/
+
+# Local browser agent sessions / automation artifacts
+desktop/browser_agent/.sessions/
+*.log

@@ -1,0 +1,70 @@
+# بيئة تطوير محلية: PostgreSQL + Redis + API + Worker + Web
+# الأسرار من ملف .env المحلي (غير المرفوع) — انظر .env.example
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${ABU_ALI_DB_USER:-abu_ali}
+      POSTGRES_PASSWORD: ${ABU_ALI_DB_PASSWORD:-dev-only-change-me}
+      POSTGRES_DB: ${ABU_ALI_DB_NAME:-abu_ali}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${ABU_ALI_DB_USER:-abu_ali}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: infra/Dockerfile.api
+    environment:
+      ABU_ALI_POSTGRES_DSN: postgresql://${ABU_ALI_DB_USER:-abu_ali}:${ABU_ALI_DB_PASSWORD:-dev-only-change-me}@postgres:5432/${ABU_ALI_DB_NAME:-abu_ali}
+      ABU_ALI_REDIS_URL: redis://redis:6379/0
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: .
+      dockerfile: infra/Dockerfile.worker
+    environment:
+      ABU_ALI_POSTGRES_DSN: postgresql://${ABU_ALI_DB_USER:-abu_ali}:${ABU_ALI_DB_PASSWORD:-dev-only-change-me}@postgres:5432/${ABU_ALI_DB_NAME:-abu_ali}
+      ABU_ALI_REDIS_URL: redis://redis:6379/0
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: infra/Dockerfile.web
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:

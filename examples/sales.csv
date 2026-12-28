@@ -1,0 +1,5 @@
+invoice_number,direction,doc_type,date,counterparty_name,counterparty_vat_number,net_amount,vat_amount,total_amount,tax_code,fatoora_uuid
+INV-S-001,sales,invoice,2026-10-05,شركة العميل الأولى,310055501200003,100000,15000,115000,STD15,uuid-sales-001
+INV-S-002,sales,invoice,2026-10-12,عميل تصدير خارج المملكة,,40000,0,40000,EXP0,uuid-sales-002
+INV-S-003,sales,invoice,2026-10-15,عميل محلي,320011102200003,10000,0,10000,EXEMPT,uuid-sales-003
+CN-S-001,sales,credit_note,2026-10-20,شركة العميل الأولى,310055501200003,5000,750,5750,STD15,uuid-sales-cn1

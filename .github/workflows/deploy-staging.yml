@@ -1,0 +1,25 @@
+name: Deploy Staging
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: ${{ vars.STAGING_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preflight — required secrets configured?
+        run: |
+          if [ -z "${{ secrets.STAGING_DEPLOY_HOOK_URL }}" ]; then
+            echo "::error::STAGING_DEPLOY_HOOK_URL غير مضبوط — أكمل إعداد بيئة staging قبل النشر"
+            exit 1
+          fi
+      - name: Trigger staging deploy hook
+        run: curl -fsSL -X POST "$HOOK" -H "X-GitHub-Sha: ${{ github.sha }}"
+        env:
+          HOOK: ${{ secrets.STAGING_DEPLOY_HOOK_URL }}
+      - name: Smoke — health endpoint
+        run: curl -fsSL "${{ vars.STAGING_URL }}/health"

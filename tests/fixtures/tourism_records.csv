@@ -1,0 +1,4 @@
+facility_id,month,accommodation_revenue,other_revenue,guest_nights,available_unit_nights
+FAC-1,2026-09,50000.00,2000.00,120,300
+FAC-1,2026-08,47000.00,1800.00,110,310
+FAC-2,2026-09,32000.00,0.00,80,240

@@ -1,0 +1,8 @@
+[
+  {"external_id": "BK-1001", "source": "booking", "guest_name": "ضيف اختبار",
+   "check_in": "2026-10-10", "check_out": "2026-10-12", "nightly_rate": "500.00", "guests": 2},
+  {"external_id": "AG-2001", "source": "agoda", "guest_name": "Guest Two",
+   "check_in": "2026-10-11", "check_out": "2026-10-13", "nightly_rate": "450.00", "guests": 1},
+  {"external_id": "DIR-3001", "source": "direct", "guest_name": "نزيل مباشر",
+   "check_in": "2026-10-10", "check_out": "2026-10-11", "nightly_rate": "600.00", "guests": 3}
+]

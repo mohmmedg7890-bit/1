@@ -1,0 +1,37 @@
+# مخطط نشر اختياري على Render (Blueprint). الأسرار تُضبط في لوحة Render
+# كمتغيرات بيئة — لا تضع قيماً حقيقية في هذا الملف.
+services:
+  - type: web
+    name: abu-ali-api
+    runtime: docker
+    dockerfilePath: ./infra/Dockerfile.api
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: ABU_ALI_POSTGRES_DSN
+        sync: false
+      - key: ABU_ALI_REDIS_URL
+        sync: false
+  - type: worker
+    name: abu-ali-worker
+    runtime: docker
+    dockerfilePath: ./infra/Dockerfile.worker
+    dockerContext: .
+    envVars:
+      - key: ABU_ALI_POSTGRES_DSN
+        sync: false
+      - key: ABU_ALI_REDIS_URL
+        sync: false
+  - type: web
+    name: abu-ali-web
+    runtime: docker
+    dockerfilePath: ./infra/Dockerfile.web
+    dockerContext: .
+    envVars:
+      - key: NEXT_PUBLIC_API_BASE_URL
+        sync: false
+databases:
+  - name: abu-ali-postgres
+    databaseName: abu_ali
+    user: abu_ali
+    plan: basic

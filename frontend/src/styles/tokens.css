@@ -1,0 +1,21 @@
+:root {
+  --peach-50: #fff7f2;
+  --peach-100: #ffeedd;
+  --peach-200: #ffd9bd;
+  --peach-300: #ffbe8f;
+  --peach-400: #f79d63;
+  --peach-500: #ea7c3f;
+  --ink-900: #2b211b;
+  --ink-600: #6b584c;
+  --surface: rgba(255, 250, 246, 0.72);
+  --surface-strong: rgba(255, 252, 249, 0.92);
+  --border: rgba(234, 124, 63, 0.22);
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --shadow-soft: 0 8px 32px rgba(149, 83, 42, 0.12);
+  --font-sans: "Segoe UI", "Noto Kufi Arabic", system-ui, sans-serif;
+  --ok: #1e7d46;
+  --warn: #b7791f;
+  --danger: #b23a3a;
+  --info: #2563eb;
+}
