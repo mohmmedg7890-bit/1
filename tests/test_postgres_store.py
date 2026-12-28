@@ -116,12 +116,11 @@ class TestPostgresDialectOffline(unittest.TestCase):
         self.assertEqual(got.total_amount, Decimal("115000.00"))
 
     def test_postgres_dsn_without_driver_is_actionable(self):
-        try:
-            import psycopg  # noqa: F401
-            import psycopg2  # noqa: F401
+        # The store accepts psycopg OR psycopg2; the no-driver error path
+        # only applies when neither is importable in this environment.
+        import importlib.util
+        if importlib.util.find_spec("psycopg") or importlib.util.find_spec("psycopg2"):
             self.skipTest("a PostgreSQL driver is installed in this environment")
-        except ImportError:
-            pass
         with self.assertRaises(ImportError) as ctx:
             TaxStore.postgres_dsn("postgresql://u:p@localhost/db")
         self.assertIn("pip install", str(ctx.exception))
@@ -143,11 +142,14 @@ class TestPostgresSchemaFile(unittest.TestCase):
 class TestPostgresLive(unittest.TestCase):
     def test_round_trip(self):
         with TaxStore.postgres_dsn(os.environ["ABU_ALI_TEST_POSTGRES_DSN"]) as store:
+            # Baseline-relative: a reused disposable DB may already hold rows
+            # from earlier runs; assert the delta, not an assumed empty DB.
+            before = store.count_invoices()
             new_id = store.save_invoice(sample_invoice())
             got = store.get_invoice(new_id)
             self.assertEqual(got.invoice_number, "INV-PG-1")
             self.assertEqual(got.net_amount, Decimal("100000.00"))
-            self.assertEqual(store.count_invoices(), 1)
+            self.assertEqual(store.count_invoices(), before + 1)
 
 
 if __name__ == "__main__":

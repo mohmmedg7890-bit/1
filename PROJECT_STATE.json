@@ -12,16 +12,16 @@
   "completion": {
     "methodology": "نسب مئوية محسوبة من REQUIREMENTS_MATRIX.md (27 متطلبًا قابلًا للعدّ، باستبعاد صف مرجعي متقاطع واحد): التنفيذ = (منفذ ومختبر + منفذ بنيويًا) / المجموع؛ التحقق العميق = منفذ ومختبر فقط / المجموع. ليست تقديرات شخصية ولا تعتمد على عدد الملفات أو الأسطر.",
     "requirements_total": 27,
-    "implemented_tested": 16,
+    "implemented_tested": 17,
     "implemented_structural": 5,
     "partial": 2,
-    "environment_gated": 2,
+    "environment_gated": 1,
     "not_started": 1,
     "reference_only": 1,
-    "implementation_pct": 78,
-    "deep_verification_pct": 59,
-    "production_readiness_pct": 65,
-    "production_readiness_note": "الكود مكتمل وفق المواصفة المعتمدة وكل المسارات الحرجة مختبرة، لكن الجاهزية للإنتاج تنقصها: تحقق PostgreSQL حي، ورفع تغطية الـ backend (22%)، واختبار أداء/ضغط فعلي، ومراجعة أمنية خارجية، وإكمال onboarding بوابة FATOORA (اعتماد خارجي)."
+    "implementation_pct": 81,
+    "deep_verification_pct": 63,
+    "production_readiness_pct": 72,
+    "production_readiness_note": "الكود مكتمل وفق المواصفة المعتمدة وكل المسارات الحرجة مختبرة حيًا (بما فيه PostgreSQL كامل في E4)، لكن الجاهزية للإنتاج تنقصها: رفع تغطية الـ backend (22%)، اختبار أداء/ضغط فعلي، ومراجعة أمنية خارجية، وإكمال onboarding بوابة FATOORA (اعتماد خارجي). النسبة حكم من البنود المفتوحة الأربعة المذكورة، لا قياس آلي."
   },
   "verified_facts": {
     "spec_tree_audit": "555/555 files, 97/97 dirs, 0 empty, 0 under 60 bytes (أُعيد تشغيله 2026-12-28)",
@@ -32,12 +32,27 @@
     "quality_gates": "check_migrations: 12 revisions head=012 OK | check_module_boundaries: OK",
     "frontend": "build ناجح، typecheck نظيف، eslint 0 مشاكل؛ 41 مسارًا HTTP 200 في مسح حي",
     "templates": "20 قالبًا (18 OOXML صالح البنية + 2 CSV)",
-    "browser_live": "Chromium 158 حقيقي: 25/25 فحص API حي + 11/11 اختبارًا حيًا في المستودع + قيادة واجهة المشغّل 4/4 + جسر 45/45 معيارًا"
+    "browser_live": "Chromium 158 حقيقي: 25/25 فحص API حي + 11/11 اختبارًا حيًا في المستودع + قيادة واجهة المشغّل 4/4 + جسر 45/45 معيارًا",
+    "postgres_live_e4": "PostgreSQL 16.16 حي (عنقود disposable): هجرات 001→012 ترقية وتخفيضًا كاملين (52 جدولًا، 112 فهرسًا)، RLS audit_log حي عبر app.core.database، قيد استبعاد no_overlap_booking فعّال، db/schema.postgres.sql مطبّق ومشغّلات append-only تمنع UPDATE/DELETE، وتدريب نسخ/استرجاع مشفّر بسكربتي المشروع (backup.sh/restore_test.sh) استعاد 52 جدولًا والبيانات"
   },
   "test_suites": {
-    "platform": {"ran": 129, "passed": 126, "skipped": 3, "skip_reason": "بيئات حية غير متاحة في حاوية التطوير (PostgreSQL حي ونحوه)"},
-    "browser_offline": {"ran": 81, "passed": 70, "skipped": 11, "skip_reason": "اختبارات حية تتطلب Chromium/Playwright على جهاز المشغّل"},
-    "browser_live_when_available": {"ran": 11, "passed": 11}
+    "platform": {
+      "ran": 129,
+      "passed": 127,
+      "skipped": 2,
+      "skip_reason": "مع DSN حي: عقد FATOORA الخارجي فقط + مسار «لا سائق» (يُتخطى لوجود السائق). دون DSN: 4 متخطاة. البيئة التاريخية بلا سائق/DSN: 3 كما قبل (126 ناجحًا)",
+      "configs_measured_2026_12_28": "config1 (لا سائق/لا DSN) OK skipped=3 | config2 (سائق بلا DSN) OK skipped=4 | config3 (DSN حي) OK skipped=2"
+    },
+    "browser_offline": {
+      "ran": 81,
+      "passed": 70,
+      "skipped": 11,
+      "skip_reason": "اختبارات حية تتطلب Chromium/Playwright على جهاز المشغّل"
+    },
+    "browser_live_when_available": {
+      "ran": 11,
+      "passed": 11
+    }
   },
   "coverage_measured_2026_12_28": {
     "tool": "coverage.py على مجموعتي الاختبارات نفسها",
@@ -50,11 +65,10 @@
   "open_blockers_and_gaps": [
     "E2: تغطية الـ backend 22% — رفع اختبارات المعالجات المولّدة عمل متبقٍّ موثق",
     "E3: لا اختبار أداء/ضغط فعلي (k6 غير متاح في البيئة؛ السكربتات مؤلفة ومحروسة)",
-    "E4: PostgreSQL الحي غير متحقق فيه (اختباراته تتخطى بتصميم)",
     "E5: لا مراجعة أمنية خارجية/اختبار اختراق — مراجعة داخلية فقط موثقة",
     "A7: onboarding بوابة FATOORA الفعلية اعتماد خارجي لم يكتمل (المنطق والتوقيع وسلسلة الهاش مُنفذة ومختبرة دون اتصال)"
   ],
   "critical_defects_open": 0,
   "known_bugs": "انظر BUG_TRACKER.md — كل الأخطاء المكتشفة مُصلحة ومختبرة؛ لا يوجد خطأ حرج مفتوح معروف",
-  "resume_point": "HANDOVER.md — ابدأ منه؛ الحالة الحالية: main مدمج بالكامل حتى PR #7، وملفات الذاكرة هذه في PR لاحق مباشر بعدها"
+  "resume_point": "HANDOVER.md — ابدأ منه؛ الحالة: main مدمج حتى PR #8، وE4 (PostgreSQL حي) اكتمل في PR لاحق مباشر بعده؛ التالي P0/E2 ثم A7"
 }
