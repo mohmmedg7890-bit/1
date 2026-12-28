@@ -36,3 +36,4 @@ frontend/.next/
 # Local browser agent sessions / automation artifacts
 desktop/browser_agent/.sessions/
 *.log
+*.tsbuildinfo
