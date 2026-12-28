@@ -85,6 +85,21 @@ class TestBridge(unittest.TestCase):
         status, body = self._req("GET", "/tabs", token="test-token")
         self.assertEqual(len(body["tabs"]), 1)
 
+    def test_navigate_live_requires_token(self):
+        status, _ = self._req("POST", "/navigate-live", {"url": "https://zatca.gov.sa/x"})
+        self.assertEqual(status, 401)
+
+    def test_navigate_live_missing_url_400(self):
+        status, body = self._req("POST", "/navigate-live", {}, token="test-token")
+        self.assertEqual(status, 400)
+        self.assertIn("url is required", body["error"])
+
+    def test_navigate_live_policy_blocked_403(self):
+        status, body = self._req("POST", "/navigate-live",
+                                 {"url": "https://evil.example.com/x"}, token="test-token")
+        self.assertEqual(status, 403)
+        self.assertIn("blocked", body["error"])
+
 
 if __name__ == "__main__":
     unittest.main()

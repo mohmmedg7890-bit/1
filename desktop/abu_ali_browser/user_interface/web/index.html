@@ -13,13 +13,15 @@
     <label>رمز الجسر المحلي
       <input id="token" type="password" dir="ltr" autocomplete="off">
     </label>
-    <label>رابط الصفحة (للتحقق من السياسة)
+    <label>رابط الصفحة (سياسة التنقل + التنقل الحي الاختياري)
       <input id="url" dir="ltr" placeholder="https://zatca.gov.sa/...">
     </label>
     <label>HTML الصفحة (للتشخيص دون اتصال)
       <textarea id="html" rows="8" dir="ltr" placeholder="<html>..."></textarea>
     </label>
-    <button id="diagnose" type="button">تشخيص الصفحة</button>
+    <button id="diagnose" type="button">تشخيص HTML المُدخل (دون اتصال)</button>
+    <button id="navigateLive" type="button">فتح الرابط في Chromium وتشخيصه حياً</button>
+    <label><input id="screenshot" type="checkbox"> إرفاق لقطة شاشة PNG مع نتيجة التنقل الحي</label>
     <pre id="result" aria-live="polite"></pre>
     <section>
       <h2>التبويبات</h2>

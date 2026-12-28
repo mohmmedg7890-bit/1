@@ -46,6 +46,10 @@ python3 -m desktop.abu_ali_browser.desktop_app.main --check-url https://zatca.go
 # جسر المشغّل المحلي (يطبع رمز التشغيل)
 python3 -m desktop.abu_ali_browser.desktop_app.main --serve
 
+# التنقّل الحي عبر الجسر: POST /navigate-live يفتح الرابط في Chromium بعد
+# فحص سياسة التنقل ويعيد التشخيص (+ لقطة PNG بـ base64 عند الطلب) — قراءة فقط،
+# ويُسجَّل في التدقيق. من واجهة المشغّل: حقل الرابط + زر «فتح الرابط في Chromium».
+
 # القيادة الحية بـ Chromium (اختياري)
 pip install playwright && playwright install chromium
 ```
