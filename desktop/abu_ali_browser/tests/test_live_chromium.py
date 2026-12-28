@@ -17,6 +17,9 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 
+import base64
+import http.client
+import json
 import tempfile
 import threading
 import unittest
@@ -30,6 +33,8 @@ from desktop.abu_ali_browser.automation_engine.preview import build_preview
 from desktop.abu_ali_browser.browser_core.engine import PlaywrightEngine, detect_chromium
 from desktop.abu_ali_browser.browser_core.profiles import ProfileManager
 from desktop.abu_ali_browser.data_extraction.extractors import extract_links, extract_tables
+from desktop.abu_ali_browser.desktop_app.bridge import make_server
+from desktop.abu_ali_browser.desktop_app.config import AppConfig
 from desktop.abu_ali_browser.execution_mode.gate import ExecutionGate
 from desktop.abu_ali_browser.page_analyzer.analyzer import analyze_html, sensitive_fields
 from desktop.abu_ali_browser.page_analyzer.dom import read_snapshot
@@ -191,6 +196,54 @@ class TestLiveChromium(unittest.TestCase):
         plan = ActionPlan(kind="navigate", target_url=self.base + "/report")
         result = gate.authorize(plan, build_preview(plan, policy=self.policy))
         self.assertEqual(result.decision, DENY)
+
+    def test_bridge_navigate_live_end_to_end(self):
+        config = AppConfig(
+            profiles=ProfileManager(root=os.path.join(self._tmp, "bridge-profiles")),
+            policy=NavigationPolicy(allowed_hosts={"127.0.0.1"}),
+            bridge_host="127.0.0.1", bridge_port=0)
+        server = make_server(config, token="live-bridge-token", port=0)
+        port = server.server_address[1]
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            def call(payload, token="live-bridge-token"):
+                conn = http.client.HTTPConnection("127.0.0.1", port, timeout=120)
+                headers = {"Content-Type": "application/json", "X-Browser-Token": token}
+                conn.request("POST", "/navigate-live", body=json.dumps(payload), headers=headers)
+                resp = conn.getresponse()
+                body = json.loads(resp.read().decode("utf-8"))
+                conn.close()
+                return resp.status, body
+
+            status, body = call({"url": self.base + "/report"})
+            self.assertEqual(status, 200, body)
+            self.assertTrue(body["live"])
+            self.assertEqual(body["kind"], "content")
+            self.assertIn("تقرير", body["title"])
+
+            status, body = call({"url": self.base + "/login"})
+            self.assertEqual(status, 200, body)
+            self.assertEqual(body["kind"], "login")
+
+            status, body = call({"url": "https://evil.example.com/x"})
+            self.assertEqual(status, 403, body)
+
+            status, body = call({"url": self.base + "/report"}, token="wrong")
+            self.assertEqual(status, 401, body)
+
+            status, body = call({"url": self.base + "/report", "screenshot": True})
+            self.assertEqual(status, 200, body)
+            png = base64.b64decode(body["screenshot_png_b64"])
+            self.assertEqual(png[:8], b"\x89PNG\r\n\x1a\n")
+
+            audit = AuditLog(str(config.profiles.audit_path()))
+            ok, bad_at = audit.verify_chain()
+            self.assertTrue(ok, f"audit chain broken at {bad_at}")
+            self.assertTrue(any(e.get("action") == "navigate_live" for e in audit.query()))
+        finally:
+            server.bridge_state.close()
+            server.shutdown()
+            server.server_close()
 
     def test_audit_chain_after_execution(self):
         audit = AuditLog(os.path.join(self._tmp, "audit-live.jsonl"))

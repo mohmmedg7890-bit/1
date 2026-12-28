@@ -4,14 +4,20 @@ Binds 127.0.0.1 only. All data endpoints require the per-run token;
 the cloud backend never talks to this bridge directly."""
 from __future__ import annotations
 
+import base64
 import json
+import os
+import queue
+import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from ..audit_logs.store import AuditLog
 from ..automation_engine.plans import ActionPlan
 from ..automation_engine.preview import build_preview
+from ..browser_core.engine import BrowserUnavailableError
 from ..diagnostic_mode.diagnostics import diagnose_html, diagnose_snapshot_html
-from ..security.policy import NavigationPolicy
+from ..security.policy import NavigationBlocked, NavigationPolicy, host_of
 from ..security.tokens import assert_loopback_host, new_token, token_valid
 from ..tabs_manager.registry import TabRegistry
 from .config import AppConfig
@@ -20,11 +26,80 @@ _WEB_ROOT = Path(__file__).resolve().parent.parent / "user_interface" / "web"
 _STATIC_TYPES = {".css": "text/css", ".js": "text/javascript", ".html": "text/html"}
 
 
+class _LiveWorker:
+    """Runs the Playwright sync API on a dedicated thread.
+
+    Playwright's sync API is bound to the thread that starts it, while
+    ThreadingHTTPServer serves each request on its own thread — so all
+    live browsing is funneled through this single-owned worker queue.
+    The engine starts lazily on first use and is retried per job, so a
+    missing Chromium surfaces as a clean per-request error.
+    """
+
+    def __init__(self, profiles):
+        self._profiles = profiles
+        self._queue: queue.Queue = queue.Queue()
+        self._thread: threading.Thread | None = None
+        self._engine = None
+
+    def _ensure_engine(self):
+        if self._engine is None:
+            from ..browser_core.engine import PlaywrightEngine
+
+            headless = os.environ.get("ABU_ALI_BROWSER_HEADED") != "1"
+            self._engine = PlaywrightEngine(headless=headless, profiles=self._profiles).start()
+        return self._engine
+
+    def _run(self):
+        while True:
+            job = self._queue.get()
+            if job is None:
+                break
+            fn, box, done = job
+            try:
+                box.append(fn(self._ensure_engine()))
+            except BaseException as exc:  # noqa: BLE001 - reported to the waiting request
+                box.append(exc)
+            finally:
+                done.set()
+        if self._engine is not None:
+            try:
+                self._engine.close()
+            except Exception:
+                pass
+            self._engine = None
+
+    def submit(self, fn, timeout: float = 120.0):
+        if self._thread is None:
+            self._thread = threading.Thread(target=self._run, daemon=True, name="abu-live-engine")
+            self._thread.start()
+        box: list = []
+        done = threading.Event()
+        self._queue.put((fn, box, done))
+        if not done.wait(timeout):
+            raise TimeoutError("live engine job timed out")
+        result = box[0]
+        if isinstance(result, BaseException):
+            raise result
+        return result
+
+    def stop(self):
+        if self._thread is not None:
+            self._queue.put(None)
+            self._thread.join(timeout=15)
+            self._thread = None
+
+
 class BridgeState:
     def __init__(self, config: AppConfig, token: str):
         self.config = config
         self.token = token
         self.tabs = TabRegistry()
+        self.live = _LiveWorker(config.profiles)
+        self.audit = AuditLog(str(config.profiles.audit_path()))
+
+    def close(self) -> None:
+        self.live.stop()
 
 
 def make_handler(state: BridgeState):
@@ -119,6 +194,46 @@ def make_handler(state: BridgeState):
                 diagnosis = diagnose_snapshot_html(html, url=plan.target_url) if html else None
                 preview = build_preview(plan, diagnosis=diagnosis, policy=policy)
                 return self._json(200, preview.to_dict())
+            if self.path == "/navigate-live":
+                url = str(payload.get("url", "")).strip()
+                if not url:
+                    return self._json(400, {"error": "url is required"})
+                try:
+                    policy.assert_allowed(url)
+                except NavigationBlocked as exc:
+                    state.audit.record("bridge", "navigate_blocked", host_of(url), {"url": url})
+                    return self._json(403, {"error": str(exc)})
+                want_shot = bool(payload.get("screenshot"))
+
+                def _job(engine):
+                    snapshot = engine.get(url)
+                    shot = engine.screenshot_bytes(snapshot.url) if want_shot else None
+                    return snapshot, shot
+
+                try:
+                    snapshot, shot = state.live.submit(_job)
+                except BrowserUnavailableError as exc:
+                    return self._json(503, {"error": str(exc),
+                                             "hint": "install playwright + chromium, or set ABU_ALI_CHROMIUM_PATH"})
+                except TimeoutError:
+                    return self._json(504, {"error": "live navigation timed out"})
+                except Exception as exc:  # navigation/network errors from Chromium
+                    return self._json(502, {"error": f"live navigation failed: {exc}"})
+                report = diagnose_html(snapshot.html, url=snapshot.url or url, policy=policy).to_dict()
+                report["live"] = True
+                report["final_url"] = snapshot.url
+                report["title"] = snapshot.title
+                if shot is not None:
+                    report["screenshot_png_b64"] = base64.b64encode(shot).decode("ascii")
+                tab_id = str(payload.get("tab_id", ""))
+                if tab_id:
+                    try:
+                        state.tabs.update(tab_id, url=snapshot.url, title=snapshot.title)
+                    except LookupError:
+                        pass
+                state.audit.record("bridge", "navigate_live", host_of(snapshot.url or url),
+                                   {"url": snapshot.url, "kind": report.get("kind", "")})
+                return self._json(200, report)
             return self._json(404, {"error": "not found"})
 
     return Handler
@@ -146,3 +261,5 @@ def serve(config: AppConfig | None = None) -> None:
         server.serve_forever()
     except KeyboardInterrupt:
         server.shutdown()
+    finally:
+        state.close()

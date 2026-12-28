@@ -26,6 +26,21 @@ $("diagnose").addEventListener("click", async () => {
   }
 });
 
+$("navigateLive").addEventListener("click", async () => {
+  const out = $("result");
+  out.textContent = "جارٍ فتح الصفحة في Chromium…";
+  try {
+    const data = await api("/navigate-live", {
+      method: "POST",
+      body: JSON.stringify({ url: $("url").value, screenshot: $("screenshot").checked }),
+    });
+    out.textContent = JSON.stringify(data, null, 2);
+    loadTabs();
+  } catch (e) {
+    out.textContent = "خطأ: " + e.message;
+  }
+});
+
 async function loadTabs() {
   try {
     const data = await api("/tabs");
