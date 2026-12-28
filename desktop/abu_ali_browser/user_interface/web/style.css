@@ -1,0 +1,16 @@
+:root {
+  --peach-100: #ffeedd; --peach-400: #f79d63; --peach-500: #ea7c3f;
+  --ink: #2b211b; --muted: #6b584c; --surface: rgba(255,250,246,.9);
+  --border: rgba(234,124,63,.25); --radius: 14px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", "Noto Kufi Arabic", system-ui, sans-serif; color: var(--ink);
+  background: radial-gradient(1000px 500px at 85% -10%, var(--peach-100), transparent), #fff; }
+.shell { max-width: 860px; margin: 0 auto; padding: 1.5rem; display: flex; flex-direction: column; gap: .8rem; }
+label { display: flex; flex-direction: column; gap: .25rem; font-weight: 600; }
+input, textarea { border: 1px solid var(--border); border-radius: var(--radius); padding: .55rem .75rem; background: var(--surface); font: inherit; }
+button { background: linear-gradient(135deg, var(--peach-400), var(--peach-500)); color: #fff; border: 0;
+  border-radius: var(--radius); padding: .6rem 1.2rem; font-weight: 700; cursor: pointer; align-self: flex-start; }
+.muted { color: var(--muted); }
+pre { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; overflow: auto; min-height: 4rem; }
+:focus-visible { outline: 3px solid var(--peach-500); outline-offset: 2px; }
