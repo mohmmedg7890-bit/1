@@ -46,7 +46,13 @@ def make_handler(state: BridgeState):
             return token_valid(self.headers.get("X-Browser-Token", ""), state.token)
 
         def _read_json(self) -> dict:
-            length = int(self.headers.get("Content-Length", "0") or 0)
+            raw_len = self.headers.get("Content-Length", "0") or "0"
+            try:
+                length = int(raw_len)
+            except (TypeError, ValueError):
+                raise ValueError("invalid Content-Length") from None
+            if length < 0:
+                raise ValueError("invalid Content-Length")
             raw = self.rfile.read(length) if length else b""
             if not raw:
                 return {}
@@ -84,16 +90,22 @@ def make_handler(state: BridgeState):
         def do_POST(self):
             if not self._authorized():
                 return self._json(401, {"error": "invalid or missing bridge token"})
-            payload = self._read_json()
+            try:
+                payload = self._read_json()
+            except ValueError:
+                return self._json(400, {"error": "invalid Content-Length"})
             if self.path == "/diagnose":
                 html = str(payload.get("html", ""))
                 url = str(payload.get("url", ""))
                 report = diagnose_html(html, url=url or "about:offline", policy=policy)
                 return self._json(200, report.to_dict())
             if self.path == "/tabs":
-                tab = state.tabs.create(session_id=str(payload.get("session_id", "")),
-                                        url=str(payload.get("url", "")),
-                                        title=str(payload.get("title", "")))
+                try:
+                    tab = state.tabs.create(session_id=str(payload.get("session_id", "")),
+                                            url=str(payload.get("url", "")),
+                                            title=str(payload.get("title", "")))
+                except RuntimeError as exc:
+                    return self._json(409, {"error": str(exc)})
                 return self._json(201, {"tab": tab.to_dict()})
             if self.path == "/preview":
                 plan_data = payload.get("plan", {}) or {}
@@ -128,8 +140,8 @@ def serve(config: AppConfig | None = None) -> None:
     token = config.token or new_token()
     state = BridgeState(config, token)
     server = ThreadingHTTPServer((config.bridge_host, config.bridge_port), make_handler(state))
-    print(f"Abu Ali Browser bridge on {config.bridge_host}:{config.bridge_port} (diagnostics mode)")
-    print(f"X-Browser-Token: {token}")
+    print(f"Abu Ali Browser bridge on {config.bridge_host}:{config.bridge_port} (diagnostics mode)", flush=True)
+    print(f"X-Browser-Token: {token}", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

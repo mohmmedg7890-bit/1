@@ -59,6 +59,26 @@ class TestBridge(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(body["kind"], "content")
 
+    def test_tabs_cap_returns_409_json(self):
+        state = self.server.bridge_state
+        for _ in range(state.tabs.max_tabs):
+            state.tabs.create()
+        status, body = self._req("POST", "/tabs", {"url": "https://zatca.gov.sa/"}, token="test-token")
+        self.assertEqual(status, 409)
+        self.assertIn("Tab limit", body["error"])
+
+    def test_invalid_content_length_returns_400(self):
+        import socket
+        with socket.create_connection(("127.0.0.1", self.port), timeout=5) as sock:
+            sock.sendall(
+                b"POST /diagnose HTTP/1.1\r\nHost: 127.0.0.1\r\n"
+                b"X-Browser-Token: test-token\r\nContent-Type: application/json\r\n"
+                b"Content-Length: abc\r\n\r\n{}")
+            sock.settimeout(5)
+            resp = sock.recv(4096)
+        self.assertTrue(resp.startswith(b"HTTP/"), resp[:80])
+        self.assertIn(b"400", resp.split(b"\r\n")[0])
+
     def test_tabs_roundtrip(self):
         status, body = self._req("POST", "/tabs", {"url": "https://zatca.gov.sa/"}, token="test-token")
         self.assertEqual(status, 201)
