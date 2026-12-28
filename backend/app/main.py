@@ -18,6 +18,17 @@ def create_app():
     from .router import register_all
 
     app = FastAPI(title="Abu Ali AI", version="1.0.0", lifespan=lifespan)
+
+    from fastapi.responses import JSONResponse
+
+    from .core.errors import AppError
+
+    @app.exception_handler(AppError)
+    async def _app_error_handler(request, exc: AppError):
+        # Domain errors carry their HTTP status + bilingual payload
+        # (core/errors.py); without this handler they surface as bare 500s.
+        return JSONResponse(status_code=exc.status, content=exc.to_dict())
+
     routes = register_all(app)
 
     @app.get("/health")

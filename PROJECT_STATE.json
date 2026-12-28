@@ -20,8 +20,8 @@
     "reference_only": 1,
     "implementation_pct": 81,
     "deep_verification_pct": 63,
-    "production_readiness_pct": 72,
-    "production_readiness_note": "الكود مكتمل وفق المواصفة المعتمدة وكل المسارات الحرجة مختبرة حيًا (بما فيه PostgreSQL كامل في E4)، لكن الجاهزية للإنتاج تنقصها: رفع تغطية الـ backend (22%)، اختبار أداء/ضغط فعلي، ومراجعة أمنية خارجية، وإكمال onboarding بوابة FATOORA (اعتماد خارجي). النسبة حكم من البنود المفتوحة الأربعة المذكورة، لا قياس آلي."
+    "production_readiness_pct": 75,
+    "production_readiness_note": "الكود مكتمل وفق المواصفة وكل المسارات الحرجة مختبرة حيًا (PostgreSQL كاملًا في E4)، وتقدمت تغطية الـ backend من 22% إلى 65.5% في شريحة E2 الأولى؛ لكن الجاهزية للإنتاج تنقصها: إكمال تغطية الـ backend نحو هدف ≥90% (متبقٍّ ~2514 سطرًا منطقيًا)، اختبار أداء/ضغط فعلي، ومراجعة أمنية خارجية، وإكمال onboarding بوابة FATOORA (اعتماد خارجي). النسبة حكم من البنود المفتوحة، لا قياس آلي."
   },
   "verified_facts": {
     "spec_tree_audit": "555/555 files, 97/97 dirs, 0 empty, 0 under 60 bytes (أُعيد تشغيله 2026-12-28)",
@@ -33,15 +33,16 @@
     "frontend": "build ناجح، typecheck نظيف، eslint 0 مشاكل؛ 41 مسارًا HTTP 200 في مسح حي",
     "templates": "20 قالبًا (18 OOXML صالح البنية + 2 CSV)",
     "browser_live": "Chromium 158 حقيقي: 25/25 فحص API حي + 11/11 اختبارًا حيًا في المستودع + قيادة واجهة المشغّل 4/4 + جسر 45/45 معيارًا",
-    "postgres_live_e4": "PostgreSQL 16.16 حي (عنقود disposable): هجرات 001→012 ترقية وتخفيضًا كاملين (52 جدولًا، 112 فهرسًا)، RLS audit_log حي عبر app.core.database، قيد استبعاد no_overlap_booking فعّال، db/schema.postgres.sql مطبّق ومشغّلات append-only تمنع UPDATE/DELETE، وتدريب نسخ/استرجاع مشفّر بسكربتي المشروع (backup.sh/restore_test.sh) استعاد 52 جدولًا والبيانات"
+    "postgres_live_e4": "PostgreSQL 16.16 حي (عنقود disposable): هجرات 001→012 ترقية وتخفيضًا كاملين (52 جدولًا، 112 فهرسًا)، RLS audit_log حي عبر app.core.database، قيد استبعاد no_overlap_booking فعّال، db/schema.postgres.sql مطبّق ومشغّلات append-only تمنع UPDATE/DELETE، وتدريب نسخ/استرجاع مشفّر بسكربتي المشروع (backup.sh/restore_test.sh) استعاد 52 جدولًا والبيانات",
+    "backend_coverage_e2_tranche1": "تغطية الـ backend ‏21.7% ← 65.5% (7286 سطرًا منطقيًا، 2514 مفقودًا) بمجموعة 246 اختبارًا (117 جديدًا في 6 ملفات): هوية 99% وحوكمة 100% ونواة داخلية 89.5% وذكاء اصطناعي 82.6% باختبارات سلوكية معمّقة؛ بقية المجالات ارتفعت عبر دخان استيراد/تسجيل مسارات فعلي (تعريفات تُنفّذ) — منطق خدماتها هو شريحة E2 التالية. الجاهزية الصريحة: E2 ما زال جزئيًا حتى ≥90%."
   },
   "test_suites": {
     "platform": {
-      "ran": 129,
-      "passed": 127,
-      "skipped": 2,
-      "skip_reason": "مع DSN حي: عقد FATOORA الخارجي فقط + مسار «لا سائق» (يُتخطى لوجود السائق). دون DSN: 4 متخطاة. البيئة التاريخية بلا سائق/DSN: 3 كما قبل (126 ناجحًا)",
-      "configs_measured_2026_12_28": "config1 (لا سائق/لا DSN) OK skipped=3 | config2 (سائق بلا DSN) OK skipped=4 | config3 (DSN حي) OK skipped=2"
+      "ran": 246,
+      "passed": 243,
+      "skipped": 3,
+      "skip_reason": "البيئة التاريخية بلا سائق/DSN: 3 متخطاة (مخزن PG حي، عزل RLS حي، عقد FATOORA خارجي). مع DSN حي: متخطى 2 فقط و244 ناجحًا",
+      "configs_measured_2026_12_28": "config1 (لا سائق/لا DSN) 246 OK skipped=3 | config3 (DSN حي على PG 16.16) 246 OK skipped=2"
     },
     "browser_offline": {
       "ran": 81,
@@ -57,18 +58,18 @@
   "coverage_measured_2026_12_28": {
     "tool": "coverage.py على مجموعتي الاختبارات نفسها",
     "vat_core_abu_ali_tax_pct": 89,
-    "backend_app_pct": 22,
+    "backend_app_pct": 65,
     "browser_offline_pct": 74,
-    "weighted_python_pct": 40,
-    "note": "هدف التوجيه ≥90%: النواة قريبة (89%) بكل المسارات الحرجة؛ الـ backend (كود مولّد بمسارات معالج كثيرة) هو الفجوة الرئيسية الموثقة في MASTER_PLAN."
+    "weighted_python_pct": 70,
+    "note": "هدف التوجيه ≥90%: نواة VAT ‏89% (حرجة ومغطاة)؛ الـ backend ‏65.5% بعد شريحة E2 الأولى (كانت 22%) والمتبقي نحو الهدف ~2514 سطرًا منطقيًا في خدمات المجالات — خطة الشرائح في MASTER_PLAN."
   },
   "open_blockers_and_gaps": [
-    "E2: تغطية الـ backend 22% — رفع اختبارات المعالجات المولّدة عمل متبقٍّ موثق",
+    "E2 (شريحة 1 منجزة): تغطية الـ backend ‏65.5% — المتبقي ~2514 سطرًا منطقيًا نحو هدف ≥90% (خدمات التكاملات والضرائب والمحاسبة والضيافة أولًا)؛ القياس في TEST_REPORT §7",
     "E3: لا اختبار أداء/ضغط فعلي (k6 غير متاح في البيئة؛ السكربتات مؤلفة ومحروسة)",
     "E5: لا مراجعة أمنية خارجية/اختبار اختراق — مراجعة داخلية فقط موثقة",
     "A7: onboarding بوابة FATOORA الفعلية اعتماد خارجي لم يكتمل (المنطق والتوقيع وسلسلة الهاش مُنفذة ومختبرة دون اتصال)"
   ],
   "critical_defects_open": 0,
   "known_bugs": "انظر BUG_TRACKER.md — كل الأخطاء المكتشفة مُصلحة ومختبرة؛ لا يوجد خطأ حرج مفتوح معروف",
-  "resume_point": "HANDOVER.md — ابدأ منه؛ الحالة: main مدمج حتى PR #8، وE4 (PostgreSQL حي) اكتمل في PR لاحق مباشر بعده؛ التالي P0/E2 ثم A7"
+  "resume_point": "HANDOVER.md — ابدأ منه؛ الحالة: main مدمج حتى PR #9، وE4 اكتمل، وشريحة E2 الأولى اكتملت (تغطية backend ‏65%)؛ التالي: شريحة E2 الثانية ثم A7"
 }
