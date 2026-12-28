@@ -1,0 +1,41 @@
+name: Deploy Production
+
+# نشر إنتاجي يدوي مقصوداً: يُشغَّل يدوياً فقط، ويتطلب موافقة حماية البيئة
+# (GitHub Environment: production + required reviewers) قبل أي خطوة.
+# التراجع: أعد نشر الوسم السابق (v*) بنفس سير العمل — انظر docs/DEPLOYMENT.md.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Git ref/tag to deploy (e.g. v1.0.0)"
+        required: true
+        default: "main"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.PRODUCTION_URL }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Preflight — quality gates on the exact ref
+        run: |
+          pip install -e ".[backend,dev]"
+          PYTHONPATH=src:backend python -m unittest discover -s tests.unit -t .
+          python scripts/check_module_boundaries.py
+          python scripts/check_migrations.py
+      - name: Preflight — deploy hook configured?
+        run: |
+          if [ -z "${{ secrets.PRODUCTION_DEPLOY_HOOK_URL }}" ]; then
+            echo "::error::PRODUCTION_DEPLOY_HOOK_URL غير مضبوط"
+            exit 1
+          fi
+      - name: Deploy via platform hook (Render/manual per docs/DEPLOYMENT.md)
+        run: curl -fsSL -X POST "$HOOK" -H "X-GitHub-Sha: ${{ github.sha }}"
+        env:
+          HOOK: ${{ secrets.PRODUCTION_DEPLOY_HOOK_URL }}
+      - name: Post-deploy smoke
+        run: curl -fsSL "${{ vars.PRODUCTION_URL }}/health"

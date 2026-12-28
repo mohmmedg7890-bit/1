@@ -1,0 +1,87 @@
+.glass-card {
+  background: var(--surface);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+  padding: 1.25rem;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem;
+  max-width: 1200px;
+  margin-inline: auto;
+}
+
+.page h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--ink-900);
+}
+
+.page .muted {
+  color: var(--ink-600);
+}
+
+.btn {
+  background: linear-gradient(135deg, var(--peach-400), var(--peach-500));
+  color: #fff;
+  border: 0;
+  border-radius: var(--radius-md);
+  padding: 0.55rem 1.1rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--peach-500);
+  border: 1px solid var(--border);
+}
+
+input, select, textarea {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.5rem 0.75rem;
+  background: var(--surface-strong);
+  color: var(--ink-900);
+  font: inherit;
+}
+
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+table.data th, table.data td {
+  padding: 0.6rem 0.8rem;
+  text-align: start;
+  border-bottom: 1px solid var(--border);
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--peach-100);
+  color: var(--ink-900);
+}
+
+.badge-ok { background: #e2f4e8; color: var(--ok); }
+.badge-warn { background: #fdf1d7; color: var(--warn); }
+.badge-danger { background: #fbe3e3; color: var(--danger); }
+.badge-info { background: #e1ebfd; color: var(--info); }

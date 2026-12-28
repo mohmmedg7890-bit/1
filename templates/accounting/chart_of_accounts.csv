@@ -1,0 +1,7 @@
+code,name_ar,name_en,type,parent_code,currency,is_active
+1100,النقدية والبنوك,Cash and banks,asset,,SAR,1
+1200,الذمم المدينة,Accounts receivable,asset,1100,SAR,1
+1190,ذمم الموردين,Accounts payable,liability,,SAR,1
+2100,ضريبة القيمة المضافة المستحقة,VAT payable,liability,,SAR,1
+4100,الإيرادات,Revenue,revenue,,SAR,1
+6100,المصروفات,Expenses,expense,,SAR,1

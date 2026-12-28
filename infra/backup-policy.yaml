@@ -1,0 +1,23 @@
+# سياسة النسخ الاحتياطية — تُنفذ عبر scripts/backup.sh وإجراءات المنصة
+backup:
+  postgres:
+    schedule: "0 3 * * *"
+    retention_days: 30
+    retention_daily: 7
+    retention_weekly: 4
+    retention_monthly: 12
+    encryption: "openssl enc -aes-256-cbc (مفتاح من الخزنة، لا من المستودع)"
+    verification: "استعادة ربع سنوية على قاعدة تجريبية (scripts/restore_test.sh) وتسجيل النتيجة"
+  attachments:
+    schedule: "30 3 * * *"
+    retention_days: 30
+    note: "المرفقات بإصداراتها وبصمات SHA-256؛ النسخ يشمل بيانات الوصف والبصمات"
+  audit_log:
+    note: "لا حذف دوري أبداً للمحفوظ بموجب التزام نظامي أو نزاع — انظر سياسة الاحتفاظ في الوثائق"
+alerts:
+  - condition: "فشل نسخة أو تجاوز عمر آخر نسخة ناجحة 26 ساعة"
+    channel: "operations"
+restore:
+  rto_hours: 4
+  rpo_hours: 24
+  runbook: infra/restore-runbook.md

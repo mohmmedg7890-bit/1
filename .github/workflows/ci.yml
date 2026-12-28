@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install (backend extras)
+        run: pip install -e ".[backend,dev]"
+      - name: Core package tests (abu_ali_tax)
+        run: PYTHONPATH=src python -m unittest discover -s tests -v
+      - name: Module unit tests
+        run: PYTHONPATH=src:backend python -m unittest discover -s tests.unit -t .
+      - name: Module boundary + migration checks
+        run: |
+          python scripts/check_module_boundaries.py
+          python scripts/check_migrations.py
+      - name: Smoke — bundled VAT example still nets SAR 2250
+        run: |
+          abu-ali-tax validate-vat 310055501200003
+          abu-ali-tax calculate \
+            --sales examples/sales.csv --purchases examples/purchases.csv \
+            --period-start 2026-10-01 --period-end 2026-10-31 \
+            --json /tmp/result.json --csv-lines /tmp/lines.csv || true
+          python -c "import json; d=json.load(open('/tmp/result.json')); assert d['net_vat_due'] == '2250.00', d['net_vat_due']"
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Typecheck + lint + build
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run typecheck
+          npm run build

@@ -1,0 +1,21 @@
+# بيئة اختبارات معزولة: قواعد بيانات ورقية مؤقتة تُنشأ وتُهدم مع كل تشغيل.
+# الاستخدام: ABU_ALI_TEST_POSTGRES_DSN=postgresql://...@localhost:55432/abu_ali_test make test
+name: abu-ali-test
+services:
+  postgres-test:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: abu_ali_test
+      POSTGRES_PASSWORD: test-only
+      POSTGRES_DB: abu_ali_test
+    ports:
+      - "55432:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+
+  redis-test:
+    image: redis:7-alpine
+    ports:
+      - "56379:6379"
+    tmpfs:
+      - /data

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- اختبار غير معتمد: نموذج بنية UBL للاختبار المحلي فقط، لا يُستخدم رسمياً -->
+<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2">
+  <ID>TEST-INV-001</ID>
+  <IssueDate>2026-10-05</IssueDate>
+  <AccountingSupplierParty><Party>
+    <PartyIdentification><ID schemeID="VAT">310055501200003</ID></PartyIdentification>
+    <PartyName><Name>بائع اختبار</Name></PartyName>
+  </Party></AccountingSupplierParty>
+  <AccountingCustomerParty><Party>
+    <PartyName><Name>مشتري اختبار</Name></PartyName>
+  </Party></AccountingCustomerParty>
+  <LegalMonetaryTotal><PayableAmount currencyID="SAR">11500.00</PayableAmount></LegalMonetaryTotal>
+</Invoice>

@@ -1,0 +1,27 @@
+# المراقبة والتنبيهات — مؤشرات صحية وصُدِّرَت عبر /health و/metrics (إن فُعّلت)
+observability:
+  health_endpoints:
+    - path: /health
+      checks: [database, redis (اختياري), disk]
+  logs:
+    format: json
+    redaction: "حجب الأسرار وبيانات الاعتماد والأرقام الضريبية الكاملة قبل التسجيل (core/audit + ai_engine/redaction)"
+    retention_days: 90
+  metrics:
+    - name: http_requests_total
+    - name: queue_depth
+    - name: dead_letter_count
+    - name: fatoora_pending_count
+    - name: tax_return_pending_approval_count
+  alerts:
+    - condition: "db_unhealthy > 1m"
+      severity: critical
+    - condition: "dead_letter_count increase > 0"
+      severity: warning
+    - condition: "fatoora_pending_count > 0 for > 20h (قرب مهلة الإبلاغ المبسطة)"
+      severity: warning
+    - condition: "approval pending > filing_due_date - 3d"
+      severity: warning
+traces:
+  sampling: 0.1
+  note: "لا تتبع محتوى مستندات في التتبع؛ معرفات فقط"

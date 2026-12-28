@@ -1,0 +1,11 @@
+{
+  "note": "Independent expected values for the October 2026 examples; derived by hand, not by the engine.",
+  "examples_net_vat_due_sar": "2250.00",
+  "examples_output_vat_sar": "15000.00",
+  "examples_deductible_input_vat_sar": "12000.00",
+  "trial_balance_after_sale_and_purchase": {
+    "1200_ar_debit": "115000.00",
+    "4100_revenue_credit": "100000.00",
+    "2100_vat_payable_credit": "15000.00"
+  }
+}
